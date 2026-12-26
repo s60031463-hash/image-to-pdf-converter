@@ -3,27 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Image to PDF</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap">
+  <title>Image and Word to PDF</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <h1>Image to PDF</h1>
-    <p>Your image stays in your browser. Nothing is uploaded.</p>
+    <p>Your files stay in your browser. Nothing is uploaded.</p>
   </header>
   <main>
-    <label id="drop" class="panel">
-      <input type="file" id="file" accept="image/*">
-      <strong>Paste an image</strong>
-      <span>Press Ctrl+V (⌘V on Mac), drop a file here, or click to choose one.</span>
-    </label>
+    <div class="panel">
+      <label id="drop">
+        <input type="file" id="file" accept="image/*">
+        <strong>Paste an image</strong>
+        <span>Press Ctrl+V (⌘V on Mac), drop a file, or click to choose one.</span>
+      </label>
+      <img id="thumb" alt="Your pasted image" hidden>
+      <button id="convert" class="button" type="button" disabled>Convert to PDF</button>
+    </div>
     <section class="panel result" aria-live="polite">
       <p id="status">Your PDF will appear here.</p>
       <img id="preview" alt="Preview of the PDF page" hidden>
       <a id="download" class="button" hidden>Download PDF</a>
     </section>
   </main>
+
+  <section id="word">
+    <h2>Word to PDF</h2>
+    <p id="message">Choose a .docx file. Then press Save as PDF and pick “Save as PDF” as the printer.</p>
+    <input type="file" id="docx" accept=".docx">
+    <iframe id="page" title="Document preview" sandbox="allow-same-origin allow-modals" hidden></iframe>
+    <button id="save" class="button" type="button" disabled>Save as PDF</button>
+  </section>
+
   <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.11.0/mammoth.browser.min.js"></script>
+  <script>
+    const docx = document.getElementById('docx'), page = document.getElementById('page'),
+          save = document.getElementById('save'), message = document.getElementById('message');
+
+    docx.addEventListener('change', async () => {
+      const file = docx.files[0];
+      if (!file) return;
+      save.disabled = true;
+      page.hidden = true;
+      try {
+        const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+        page.onload = () => {
+          page.contentDocument.title = file.name.replace(/\.docx$/i, '');
+          save.disabled = false;
+        };
+        page.srcdoc = '<meta charset="utf-8"><style>body{font-family:serif;line-height:1.5}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px}</style>' + result.value;
+        page.hidden = false;
+        message.textContent = 'Check the preview, then press Save as PDF.';
+      } catch {
+        message.textContent = 'That file couldn’t be opened. Use a .docx file.';
+      }
+    });
+
+    save.addEventListener('click', () => {
+      page.contentWindow.focus();
+      page.contentWindow.print();
+    });
+  </script>
 </body>
 </html>
