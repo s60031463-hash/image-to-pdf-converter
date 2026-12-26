@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image to PDF</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Image to PDF</h1>
+    <p>Your image stays in your browser. Nothing is uploaded.</p>
+  </header>
+  <main>
+    <label id="drop" class="panel">
+      <input type="file" id="file" accept="image/*">
+      <strong>Paste an image</strong>
+      <span>Press Ctrl+V (⌘V on Mac), drop a file here, or click to choose one.</span>
+    </label>
+    <section class="panel result" aria-live="polite">
+      <p id="status">Your PDF will appear here.</p>
+      <img id="preview" alt="Preview of the PDF page" hidden>
+      <a id="download" class="button" hidden>Download PDF</a>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
